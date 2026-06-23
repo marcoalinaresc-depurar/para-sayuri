@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Un mundo hecho solo para ti, Sayuri 🌸 — nuestra historia, desde el primer día.">
+  <meta name="author" content="Marco">
+  <meta name="theme-color" content="#07030F">
+
+  <!-- Privado: es un regalo. Evita que aparezca en buscadores,
+       pero las vistas previas al compartir el enlace siguen funcionando. -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://marcoalinaresc-depurar.github.io/para-sayuri/">
+  <title>Para Sayuri 🌸</title>
+
+  <!-- Favicon (flor, sin archivo externo) -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+
+  <!-- PWA: instalable en el móvil como app -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sayuri 🌸">
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <!-- Precarga del fondo y de la foto central del hero (lo primero que se ve).
+       Usa la variante ligera en móvil y el original solo en pantallas grandes. -->
+  <link rel="preload" as="image" href="fotos/bg1-m.jpg" imagesrcset="fotos/bg1-m.jpg 900w, fotos/bg1.jpg 1600w" imagesizes="100vw">
+  <link rel="preload" as="image" href="fotos/n01-m.jpg" imagesrcset="fotos/n01-m.jpg 900w, fotos/n01.jpg 1600w" imagesizes="(max-width: 600px) 140px, 180px" fetchpriority="high">
+
+  <!-- Open Graph / redes sociales (para que el link se vea bonito al compartirlo) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Para Sayuri 🌸">
+  <meta property="og:title" content="Para Sayuri 🌸 — Marco & Sayuri">
+  <meta property="og:description" content="Un mundo hecho solo para ti. Nuestra historia, desde el primer día.">
+  <meta property="og:url" content="https://marcoalinaresc-depurar.github.io/para-sayuri/">
+  <meta property="og:image" content="https://marcoalinaresc-depurar.github.io/para-sayuri/fotos/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Marco y Sayuri sonriendo juntos">
+  <meta property="og:locale" content="es_PE">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Para Sayuri 🌸 — Marco & Sayuri">
+  <meta name="twitter:description" content="Un mundo hecho solo para ti. Nuestra historia, desde el primer día.">
+  <meta name="twitter:image" content="https://marcoalinaresc-depurar.github.io/para-sayuri/fotos/og.jpg">
+  <meta name="twitter:image:alt" content="Marco y Sayuri sonriendo juntos">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=8">
+
+  <!-- Leaflet (mapa) y YouTube (música) se cargan bajo demanda desde JS;
+       solo adelantamos la resolución DNS para que sea instantáneo. -->
+  <link rel="dns-prefetch" href="https://unpkg.com">
+  <link rel="dns-prefetch" href="https://www.youtube.com">
+</head>
+<body>
+
+  <!-- ░░ SALTAR AL CONTENIDO (accesibilidad / teclado) ░░ -->
+  <a href="#contenido" class="skip-link">Saltar al contenido</a>
+
+  <!-- ░░ FONDO MÓVIL — fotos que cambian y se mueven con el scroll ░░ -->
+  <div class="bg-stage" id="bgStage" aria-hidden="true"></div>
+  <div class="bg-veil" aria-hidden="true"></div>
+
+  <!-- ░░ BARRA DE PROGRESO DE LECTURA ░░ -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- ░░ LOADER / BIENVENIDA ░░ -->
+  <div class="loader" id="loader">
+    <div class="loader-heart">♥</div>
+    <p class="loader-hi">Hola, Sayuri 🌸</p>
+    <p class="loader-sub">Hice esto solo para ti.</p>
+    <button class="loader-btn" id="loaderBtn" type="button">Abrir ♡</button>
+  </div>
+
+  <!-- ░░ CURSOR ░░ -->
+  <div class="cursor" id="cursor">♡</div>
+
+  <!-- ░░ NAV ░░ -->
+  <nav class="nav" id="nav" aria-label="Navegación principal">
+    <div class="nav-brand">♡ Sayuri</div>
+    <ul class="nav-links">
+      <li><a href="#hero">Inicio</a></li>
+      <li><a href="#prologo">Prólogo</a></li>
+      <li><a href="#timeline">Historia</a></li>
+      <li><a href="#gallery">Galería</a></li>
+      <li><a href="#letter">Carta</a></li>
+      <li><a href="#clinica">Expediente</a></li>
+    </ul>
+    <button class="music-btn" id="musicBtn" title="Música" aria-label="Reproducir o pausar la música">♫</button>
+  </nav>
+
+  <!-- ░░ MÚSICA — Congratulations, Mac Miller (feat. Bilal) — YouTube iframe oculto ░░ -->
+  <div id="ytPlayer" aria-hidden="true" style="position:fixed;width:1px;height:1px;left:-9999px;top:-9999px;pointer-events:none;opacity:0;"></div>
+  <div class="now-playing" id="nowPlaying">
+    <span class="np-bars"><i></i><i></i><i></i></span>
+    <span class="np-text">Congratulations · Mac Miller ♡</span>
+  </div>
+
+  <!-- ░░ CONTENIDO PRINCIPAL ░░ -->
+  <main id="contenido" tabindex="-1">
+
+  <!-- ░░ HERO ░░ -->
+  <section id="hero" class="hero">
+    <div class="stars-wrap" id="starsWrap"></div>
+    <div class="sakura-wrap" id="sakuraWrap"></div>
+
+    <div class="hero-inner">
+      <p class="hero-est anim-up">EST · 03 · MARZO · 2026</p>
+
+      <h1 class="hero-names anim-up d1">
+        <span class="name-side">Marco</span>
+        <span class="name-amp">&amp;</span>
+        <span class="name-side">Sayuri</span>
+      </h1>
+
+      <p class="hero-eye anim-up d2">Una historia sin punto final</p>
+
+      <!-- 3 fotos apiladas tipo polaroid -->
+      <div class="hero-stack anim-up d3">
+        <div class="hero-pola pola-l">
+          <img src="fotos/n02.jpg" srcset="fotos/n02-m.jpg 900w, fotos/n02.jpg 1600w" sizes="(max-width: 600px) 120px, 170px" alt="Marco y Sayuri mirándose" width="1600" height="2133" decoding="async">
+        </div>
+        <div class="hero-pola pola-c">
+          <img src="fotos/n01.jpg" srcset="fotos/n01-m.jpg 900w, fotos/n01.jpg 1600w" sizes="(max-width: 600px) 140px, 180px" alt="Marco y Sayuri sonriendo juntos" width="1600" height="1200" fetchpriority="high" decoding="async">
+        </div>
+        <div class="hero-pola pola-r">
+          <img src="fotos/n03.jpg" srcset="fotos/n03-m.jpg 900w, fotos/n03.jpg 1600w" sizes="(max-width: 600px) 120px, 170px" alt="Sayuri con el ramo de flores" width="1600" height="1200" decoding="async">
+        </div>
+      </div>
+
+      <!-- CONTADOR EN VIVO — lo más viral -->
+      <div class="love-counter anim-up d4">
+        <p class="counter-label">💕 Llevamos juntos</p>
+        <div class="counter-grid">
+          <div class="counter-block">
+            <span class="counter-num" id="cDays">000</span>
+            <small>días</small>
+          </div>
+          <span class="counter-dot">:</span>
+          <div class="counter-block">
+            <span class="counter-num" id="cHours">00</span>
+            <small>horas</small>
+          </div>
+          <span class="counter-dot">:</span>
+          <div class="counter-block">
+            <span class="counter-num" id="cMins">00</span>
+            <small>minutos</small>
+          </div>
+          <span class="counter-dot">:</span>
+          <div class="counter-block">
+            <span class="counter-num" id="cSecs">00</span>
+            <small>segundos</small>
+          </div>
+        </div>
+        <p class="counter-inf">y contando... ∞</p>
+      </div>
+
+      <a href="#ella" class="hero-arrow anim-up d4">↓</a>
+    </div>
+
+    <span class="easter-egg" data-egg="1" data-vale="☕ Vale por un café con leche a tu elección" style="top:14%;left:6%" title="¿Qué hay aquí?">☕</span>
+  </section>
+
+  <!-- ░░ ELLA — Retrato Sayuri ░░ -->
+  <section id="ella" class="section ella-section">
+    <div class="container ella-grid">
+      <div class="ella-photo-wrap anim-left">
+        <div class="ella-photo-frame">
+          <img src="fotos/n05.jpg" alt="Retrato de Sayuri" width="1600" height="2133" loading="lazy" decoding="async">
+        </div>
+        <div class="ella-photo-bg"></div>
+        <span class="ella-tag-photo">— ella —</span>
+      </div>
+      <div class="ella-text anim-right">
+        <span class="tag">La protagonista</span>
+        <h2 class="ella-name">Sayuri</h2>
+        <p class="ella-quote">"Eres lo mejor que me ha pasado.<br>Mi persona favorita, mi calma, mi todo."</p>
+        <div class="ella-facts">
+          <div class="ella-fact">
+            <span class="fact-num">∞</span>
+            <span class="fact-lbl">razones para amarte</span>
+          </div>
+          <div class="ella-fact">
+            <span class="fact-num">1</span>
+            <span class="fact-lbl">como tú, en el universo</span>
+          </div>
+          <div class="ella-fact">
+            <span class="fact-num">365</span>
+            <span class="fact-lbl">días al año pensándote</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ░░ ANTES DE SER NOSOTROS (prólogo) ░░ -->
+  <section id="prologo" class="section section-alt">
+    <div class="container">
+      <div class="section-head anim-up">
+        <span class="tag">El prólogo</span>
+        <h2>Antes de ser nosotros</h2>
+        <p>Mucho antes del "sí", ya estábamos escribiendo nuestra historia</p>
+      </div>
+      <div class="pre-grid">
+        <div class="pre-card anim-up">
+          <div class="pre-photo"><img src="fotos/n04.jpg" alt="primera cita" loading="lazy" decoding="async" onerror="this.closest('.pre-card').remove()"></div>
+          <div class="pre-info">
+            <span class="pre-date">28 Sep 2025</span>
+            <h3>La primera vez</h3>
+            <p>Una cena, una luna en la pared y la sensación de que algo acababa de empezar.</p>
+          </div>
+        </div>
+        <div class="pre-card anim-up d1">
+          <div class="pre-photo"><img src="fotos/n13.jpg" alt="cena de invierno" loading="lazy" decoding="async" onerror="this.closest('.pre-card').remove()"></div>
+          <div class="pre-info">
+            <span class="pre-date">22 Dic 2025</span>
+            <h3>Cenas de invierno</h3>
+            <p>Sushi, risas y conversaciones que no queríamos que terminaran nunca.</p>
+          </div>
+        </div>
+        <div class="pre-card anim-up d2">
+          <div class="pre-photo"><img src="fotos/n12.jpg" alt="helados" loading="lazy" decoding="async" onerror="this.closest('.pre-card').remove()"></div>
+          <div class="pre-info">
+            <span class="pre-date">10 Feb 2026</span>
+            <h3>Helados sin motivo</h3>
+            <p>Dos helados en la mano y la excusa perfecta para vernos un rato más.</p>
+          </div>
+        </div>
+        <div class="pre-card anim-up d3">
+          <div class="pre-photo"><img src="fotos/n18.jpg" alt="cena, risas" loading="lazy" decoding="async" onerror="this.closest('.pre-card').remove()"></div>
+          <div class="pre-info">
+            <span class="pre-date">15 Feb 2026</span>
+            <h3>Ya casi éramos nosotros</h3>
+            <p>Caras tontas y risas en la mesa. Faltaba poco para el "sí" que lo cambiaría todo.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ░░ TIMELINE ░░ -->
+  <section id="timeline" class="section">
+    <div class="container">
+      <div class="section-head anim-up">
+        <span class="tag">Nuestra historia</span>
+        <h2>Los momentos que importan</h2>
+        <p>Todos en Huancayo, todos perfectos</p>
+      </div>
+      <div class="timeline-wrap">
+        <div class="tl-line"></div>
+
+        <!-- Día 0 — 03 Mar 2026 — El comienzo (foto: las flores de esa noche, n06) -->
+        <div class="tl-item tl-left anim-left">
+          <div class="tl-dot">♥</div>
+          <div class="tl-card">
+            <div class="tl-photo-wrap">
+              <img src="fotos/n06.jpg" alt="el primer día — las flores" class="tl-photo" loading="lazy" decoding="async" onerror="this.parentElement.remove()">
+            </div>
+            <div class="tl-info">
+              <span class="tl-date">Día 0 · 03 Mar 2026</span>
+              <h3>El primer día</h3>
+              <p>El universo nos cruzó, nos miramos y dijimos "sí". Sin planearlo, sin esperarlo — el mejor sí de mi vida.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Esa noche — 03 Mar 2026 — La sorpresa (n17) -->
+        <div class="tl-item tl-right anim-right">
+          <div class="tl-dot">♥</div>
+          <div class="tl-card">
+            <div class="tl-photo-wrap">
+              <img src="fotos/n17.jpg" alt="la sorpresa — flores y peluche" class="tl-photo" loading="lazy" decoding="async" onerror="this.parentElement.remove()">
+            </div>
+            <div class="tl-info">
+              <span class="tl-date">Esa noche · 03 Mar 2026 · La sorpresa</span>
+              <h3>Flores, un peluche y un "para ti"</h3>
+              <p>Esa misma noche aparecí con un ramo, un peluche y el corazón en la mano. Quería que tu primer día como mi novia fuera inolvidable.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Día 1 — 04 Mar 2026 — Las flores (heic_02) -->
+        <div class="tl-item tl-left anim-left">
+          <div class="tl-dot">♥</div>
+          <div class="tl-card">
+            <div class="tl-photo-wrap">
+              <img src="fotos/heic_02.jpg" alt="las flores" class="tl-photo" loading="lazy" decoding="async" onerror="this.parentElement.remove()">
+            </div>
+            <div class="tl-info">
+              <span class="tl-date">Día 1 · 04 Mar 2026 · El Tambo</span>
+              <h3>Las flores del día siguiente</h3>
+              <p>Al día siguiente te traje flores. No quería que pasara ni un solo día sin recordarte cuánto te quería.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Día 11 — 14 Mar 2026 — Cena bajo la luna (n02) -->
+        <div class="tl-item tl-right anim-right">
+          <div class="tl-dot">♥</div>
+          <div class="tl-card">
+            <div class="tl-photo-wrap">
+              <img src="fotos/n02.jpg" alt="cena bajo la luna" class="tl-photo" loading="lazy" decoding="async" onerror="this.parentElement.remove()">
+            </div>
+            <div class="tl-info">
+              <span class="tl-date">Día 11 · 14 Mar 2026 · Cena</span>
+              <h3>Una cena bajo la luna</h3>
+              <p>Una mesa, una luna enorme en la pared y nosotros mirándonos como si no existiera nada más. Esas se volvieron mis noches favoritas.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Día 12 — 15 Mar 2026 — Piscina (foto_09) -->
+        <div class="tl-item tl-left anim-left">
+          <div class="tl-dot">♥</div>
+          <div class="tl-card">
+            <div class="tl-photo-wrap">
+              <img src="fotos/foto_09.jpg" alt="piscina" class="tl-photo" loading="lazy" decoding="async" onerror="this.parentElement.remove()">
+            </div>
+            <div class="tl-info">
+              <span class="tl-date">Día 12 · 15 Mar 2026 · Escapada</span>
+              <h3>Nuestra primera escapada</h3>
+              <p>Una piscina, una noche cualquiera, dos personas riendo en el agua. La mejor versión de lo que somos juntos.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Día 14 — 17 Mar 2026 — Café y risas (n11) -->
+        <div class="tl-item tl-right anim-right">
+          <div class="tl-dot">♥</div>
+          <div class="tl-card">
+            <div class="tl-photo-wrap">
+              <img src="fotos/n11.jpg" alt="café y risas" class="tl-photo" loading="lazy" decoding="async" onerror="this.parentElement.remove()">
+            </div>
+            <div class="tl-info">
+              <span class="tl-date">Día 14 · 17 Mar 2026 · Café</span>
+              <h3>Café, risas y caras tontas</h3>
+              <p>Un café compartido y mil caras tontas para la cámara. Contigo hasta lo más simple se vuelve mi recuerdo favorito.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Día 50 — 22 Abr 2026 — Centro Huancayo (heic_06) -->
+        <div class="tl-item tl-left anim-left">
+          <div class="tl-dot">♥</div>
+          <div class="tl-card">
+            <div class="tl-photo-wrap">
+              <img src="fotos/heic_06.jpg" alt="centro" class="tl-photo" loading="lazy" decoding="async" onerror="this.parentElement.remove()">
+            </div>
+            <div class="tl-info">
+              <span class="tl-date">Día 50 · 22 Abr 2026 · Centro Huancayo</span>
+              <h3>Una tarde cualquiera, perfecta</h3>
+              <p>Caminábamos por el centro y nos miramos. Y ahí supe que cualquier día contigo se vuelve el mejor día.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Día 80 — 22 May 2026 — Luna también te quiere (heic_08) -->
+        <div class="tl-item tl-right anim-right">
+          <div class="tl-dot">♥</div>
+          <div class="tl-card">
+            <div class="tl-photo-wrap">
+              <img src="fotos/heic_08.jpg" alt="Luna con Sayuri y Marco en el carro, camino a Hualhuas" class="tl-photo" loading="lazy" decoding="async" onerror="this.parentElement.remove()">
+            </div>
+            <div class="tl-info">
+              <span class="tl-date">Día 80 · 22 May 2026 · Camino a Hualhuas</span>
+              <h3>Luna también te eligió</h3>
+              <p>Luna, mi compañera de toda la vida, te adoptó en su corazón desde el primer día. Ahora cada paseo somos los tres — y ella no te quita los ojos de encima.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <span class="easter-egg" data-egg="2" data-vale="🍕 Vale por la pizza que tú elijas (sin restricciones)" style="top:4%;right:4%">🍕</span>
+  </section>
+
+  <!-- ░░ GALERÍA (Carrusel Polaroid) ░░ -->
+  <section id="gallery" class="section section-alt">
+    <div class="container">
+      <div class="section-head anim-up">
+        <span class="tag">Momentos</span>
+        <h2>Nuestra galería</h2>
+        <p>Desliza para ver todos los recuerdos</p>
+      </div>
+    </div>
+    <div class="carousel-outer">
+      <button class="car-btn car-prev" id="carPrev" aria-label="Foto anterior">‹</button>
+      <div class="carousel-viewport" id="carViewport">
+        <div class="carousel-track" id="carTrack">
+          <!-- JS fill -->
+        </div>
+      </div>
+      <button class="car-btn car-next" id="carNext" aria-label="Foto siguiente">›</button>
+    </div>
+    <div class="car-dots" id="carDots"></div>
+    <span class="easter-egg" data-egg="3" data-vale="⚔️ Vale por ver el anime que elijas, completo, sin quejas" style="top:4%;right:3%">⚔️</span>
+  </section>
+
+  <!-- ░░ EN NÚMEROS (conteo animado) ░░ -->
+  <section id="numeros" class="section section-alt">
+    <div class="container">
+      <div class="section-head anim-up">
+        <span class="tag">En números</span>
+        <h2>Nuestra historia en cifras</h2>
+        <p>Pequeños números de algo enorme</p>
+      </div>
+      <div class="stats-grid anim-up">
+        <div class="stat">
+          <span class="stat-num" id="statDays" data-count="0">0</span>
+          <small>días juntos</small>
+        </div>
+        <div class="stat">
+          <span class="stat-num" data-count="300">0</span>
+          <small>recuerdos guardados</small>
+        </div>
+        <div class="stat">
+          <span class="stat-num" data-count="13">0</span>
+          <small>lugares que son nuestros</small>
+        </div>
+        <div class="stat">
+          <span class="stat-num stat-inf">∞</span>
+          <small>razones para amarte</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ░░ MAPA HUANCAYO ░░ -->
+  <section id="mapSection" class="section">
+    <div class="container">
+      <div class="section-head anim-up">
+        <span class="tag">Nuestros lugares</span>
+        <h2>El mapa de Huancayo</h2>
+        <p>Sigue la línea: cada parada es un recuerdo que ya es nuestro</p>
+      </div>
+      <div id="leaflet-map" class="anim-up"></div>
+    </div>
+  </section>
+
+  <!-- ░░ COSAS QUE AMO DE TI (flip cards) ░░ -->
+  <section id="razones" class="section">
+    <div class="container">
+      <div class="section-head anim-up">
+        <span class="tag">∞ razones</span>
+        <h2>Cosas que amo de ti</h2>
+        <p>Toca cada corazón para descubrir una 💗</p>
+      </div>
+      <div class="reasons-grid anim-up">
+        <div class="reason-card"><div class="reason-inner">
+          <div class="reason-front">💗<span>razón 01</span></div>
+          <div class="reason-back"><p>Tu sonrisa, que me arregla cualquier día gris.</p></div>
+        </div></div>
+        <div class="reason-card"><div class="reason-inner">
+          <div class="reason-front">🌸<span>razón 02</span></div>
+          <div class="reason-back"><p>Tu forma de reírte hasta de tus propios chistes.</p></div>
+        </div></div>
+        <div class="reason-card"><div class="reason-inner">
+          <div class="reason-front">✨<span>razón 03</span></div>
+          <div class="reason-back"><p>Cómo logras que lo más simple se sienta especial.</p></div>
+        </div></div>
+        <div class="reason-card"><div class="reason-inner">
+          <div class="reason-front">🤍<span>razón 04</span></div>
+          <div class="reason-back"><p>Tu manera de cuidar a quienes amas.</p></div>
+        </div></div>
+        <div class="reason-card"><div class="reason-inner">
+          <div class="reason-front">🌙<span>razón 05</span></div>
+          <div class="reason-back"><p>Lo bien que se siente hasta el silencio a tu lado.</p></div>
+        </div></div>
+        <div class="reason-card"><div class="reason-inner">
+          <div class="reason-front">💪<span>razón 06</span></div>
+          <div class="reason-back"><p>Tu fuerza, incluso cuando crees que no la tienes.</p></div>
+        </div></div>
+        <div class="reason-card"><div class="reason-inner">
+          <div class="reason-front">🐾<span>razón 07</span></div>
+          <div class="reason-back"><p>Que contigo y Luna ya somos una familia de tres.</p></div>
+        </div></div>
+        <div class="reason-card"><div class="reason-inner">
+          <div class="reason-front">♾️<span>razón 08</span></div>
+          <div class="reason-back"><p>Que eres mi lugar favorito, estés donde estés.</p></div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ░░ CARTA (Typewriter) ░░ -->
+  <section id="letter" class="section section-alt">
+    <div class="container">
+      <div class="section-head anim-up">
+        <span class="tag">Solo para ti</span>
+        <h2>Una carta</h2>
+      </div>
+      <div class="letter-card anim-up">
+        <div class="letter-top">
+          <span class="letter-seal">♥</span>
+          <p class="letter-to">Para: Sayuri</p>
+        </div>
+        <div class="letter-body">
+          <p class="letter-text" id="letterText"></p>
+          <span class="cursor-blink" id="letterCursor">|</span>
+        </div>
+        <div class="letter-sign">
+          <p>Con todo mi amor,</p>
+          <p class="letra-firma">Marco ♡</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ░░ EXPEDIENTE ░░ -->
+  <section id="clinica" class="section">
+    <div class="container">
+      <div class="section-head anim-up">
+        <span class="tag">Historia Clínica</span>
+        <h2>El Expediente del Corazón</h2>
+        <p>Documento de uso estrictamente médico y romántico</p>
+      </div>
+      <div class="clinica-grid anim-up">
+        <div class="ecg-card">
+          <div class="ecg-header">
+            <div class="ecg-led"></div>
+            <span>MONITOR CARDÍACO — ACTIVO</span>
+            <span class="ecg-bpm" id="bpmVal">72 bpm ❤️</span>
+          </div>
+          <div class="ecg-screen">
+            <svg id="ecgSvg" viewBox="0 0 600 100" preserveAspectRatio="none">
+              <defs><clipPath id="ecgClip"><rect x="0" y="0" width="600" height="100"/></clipPath></defs>
+              <polyline id="ecgLine" fill="none" stroke="#00ff88" stroke-width="2.5" stroke-linejoin="round" clip-path="url(#ecgClip)"/>
+            </svg>
+          </div>
+          <div class="heart-zone" id="heartZone">
+            <div class="heart-icon-big">♥</div>
+            <p class="heart-hint">Pasa el cursor aquí</p>
+          </div>
+        </div>
+        <div class="hc-card">
+          <div class="hc-header">
+            <span class="hc-cross">⚕</span>
+            <div>
+              <h3>HISTORIA CLÍNICA</h3>
+              <small>N° HC-∞ · Clasificación: TOP SECRET ♡</small>
+            </div>
+          </div>
+          <table class="hc-table">
+            <tr><td class="hc-label">Paciente:</td><td><strong>Marco Antonio Linares Condor</strong></td></tr>
+            <tr><td class="hc-label">Motivo:</td><td><strong>Pensamientos involuntarios y continuos sobre Sayuri</strong></td></tr>
+            <tr><td class="hc-label">Diagnóstico:</td><td><strong>Amor agudo, irremediable y permanente — CIE-∞: SAYURI-1 ♡</strong></td></tr>
+            <tr><td class="hc-label">Síntomas:</td><td><strong>Sonrisas involuntarias, taquicardia al verla, incapacidad de estudiar anatomía sin pensar en ella</strong></td></tr>
+            <tr><td class="hc-label">Tratamiento:</td><td><strong>Maratón de anime (dosis libre), salidas a cenar, abrazos sin tiempo mínimo</strong></td></tr>
+            <tr><td class="hc-label">Pronóstico:</td><td><strong>Excelente. Condición crónica. Sin cura deseada.</strong></td></tr>
+          </table>
+          <div class="hc-firma">
+            <div class="firma-line"></div>
+            <small>Dr. Marco A. Linares — Especialista en Sayuriología</small>
+          </div>
+        </div>
+      </div>
+    </div>
+    <span class="easter-egg" data-egg="4" data-vale="🎮 Vale por una noche de videojuegos juntos (tú eliges)" style="bottom:10%;left:4%">🎮</span>
+  </section>
+
+  <!-- ░░ FUTURO — lo que todavía nos falta vivir ░░ -->
+  <section id="futuro" class="section section-alt">
+    <div class="container">
+      <div class="section-head anim-up">
+        <span class="tag">Lo que viene</span>
+        <h2>Lo que todavía nos falta vivir</h2>
+        <p>Esto no es el final del regalo — es el día 1 de todo lo demás</p>
+      </div>
+      <div class="future-grid">
+        <div class="future-card anim-up">
+          <span class="future-ico">✈️</span>
+          <h3>Nuestro primer viaje</h3>
+          <p>Salir de Huancayo juntos, mapa en mano y sin ninguna prisa por volver.</p>
+        </div>
+        <div class="future-card anim-up d1">
+          <span class="future-ico">🌅</span>
+          <h3>Un domingo sin alarma</h3>
+          <p>Despertar tarde, abrazados, sin ningún lugar a dónde ir más que a tu lado.</p>
+        </div>
+        <div class="future-card anim-up d2">
+          <span class="future-ico">🌙</span>
+          <h3>Mil cenas más</h3>
+          <p>Mil noches más bajo esa luna, mirándonos como la primera vez.</p>
+        </div>
+        <div class="future-card anim-up d3">
+          <span class="future-ico">🐾</span>
+          <h3>Más paseos con Luna</h3>
+          <p>Los tres en el carro, la ventana abajo y el camino hacia donde sea.</p>
+        </div>
+      </div>
+      <p class="future-close anim-up">Y al final de cada día, volver a elegirte. <span>Siempre.</span></p>
+      <div class="future-kiss anim-up">
+        <button class="btn-primary kiss-btn" id="kissBtn" type="button">Mándame un beso 💋</button>
+        <p class="kiss-reply" id="kissReply" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  </main>
+  <!-- ░░ /CONTENIDO PRINCIPAL ░░ -->
+
+  <!-- ░░ FOOTER ░░ -->
+  <footer class="footer">
+    <p class="footer-heart">♡</p>
+    <h2 class="footer-name">Marco <span class="amp-small">&amp;</span> Sayuri</h2>
+    <p class="footer-est">EST · 03 · MARZO · 2026</p>
+    <p>Hecho con todo el amor del mundo</p>
+    <p>por Marco, para ti</p>
+    <p class="footer-sub">Siempre, desde el primer día</p>
+  </footer>
+
+  <!-- ░░ EGG COUNTER ░░ -->
+  <div class="egg-counter" id="eggCounter">🗝️ <span id="eggCount">0</span>/4</div>
+
+  <!-- ░░ VOLVER ARRIBA ░░ -->
+  <button class="to-top" id="toTop" title="Volver arriba" aria-label="Volver arriba">↑</button>
+
+  <!-- ░░ LUNA (la perrita de Marco, que adora a Sayuri) ░░ -->
+  <div class="dog-wrap" id="dogWrap" role="button" tabindex="0" aria-label="Luna — tócame para un saludo">
+    <div class="dog-bubble" id="dogBubble"></div>
+    <span class="dog-name">Luna</span>
+    <div class="dog-outer">
+      <div class="dog-tail-el"></div>
+      <div class="dog-head-el">
+        <div class="dog-ear dog-ear-l"></div>
+        <div class="dog-ear dog-ear-r"></div>
+        <div class="dog-eye-el" id="eyeL"><div class="dog-pupil"></div></div>
+        <div class="dog-eye-el" id="eyeR"><div class="dog-pupil"></div></div>
+        <div class="dog-nose-el"></div>
+        <div class="dog-mouth-el"></div>
+      </div>
+      <div class="dog-torso-el">
+        <div class="dog-paw dog-paw-l"></div>
+        <div class="dog-paw dog-paw-r"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ░░ LIGHTBOX ░░ -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Foto ampliada">
+    <button class="lb-nav lb-prev" id="lbPrev" aria-label="Foto anterior">‹</button>
+    <div class="lb-inner">
+      <button class="lb-close" id="lbClose" aria-label="Cerrar">✕</button>
+      <img id="lbImg" src="" alt="foto">
+      <p class="lb-caption" id="lbCaption"></p>
+    </div>
+    <button class="lb-nav lb-next" id="lbNext" aria-label="Foto siguiente">›</button>
+  </div>
+
+  <!-- ░░ ACHIEVEMENT TOAST ░░ -->
+  <div class="achievement" id="achievement" role="status" aria-live="polite">
+    <div class="ach-icon">🏅</div>
+    <div class="ach-text">
+      <strong>¡Logro desbloqueado!</strong>
+      <p id="achMsg"></p>
+    </div>
+  </div>
+
+  <!-- ░░ MODAL FINAL ░░ -->
+  <div class="final-modal" id="finalModal">
+    <div class="final-box">
+      <div class="final-confetti" id="finalConfetti"></div>
+      <h2>🏆 ¡Lo encontraste todo!</h2>
+      <img src="fotos/n09.jpg" alt="Marco y Sayuri juntos" class="final-img" width="1600" height="2133" loading="lazy" decoding="async">
+      <p>Si llegaste hasta aquí, Sayuri, es porque eres tan curiosa, especial y perfecta como siempre supe.<br><br>
+      Te amo más que todas las páginas web del mundo juntas. 🌸</p>
+      <button class="btn-primary" id="finalClose">Cerrar con amor ♡</button>
+    </div>
+  </div>
+
+  <!-- Leaflet y la API de YouTube se inyectan bajo demanda desde script.js -->
+  <script src="script.js?v=8" defer></script>
+</body>
+</html>

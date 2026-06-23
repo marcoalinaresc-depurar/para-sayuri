@@ -1,0 +1,19 @@
+{
+  "name": "Para Sayuri 🌸",
+  "short_name": "Sayuri 🌸",
+  "description": "Un mundo hecho solo para ti, Sayuri — nuestra historia, desde el primer día.",
+  "lang": "es",
+  "dir": "ltr",
+  "id": "/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07030F",
+  "theme_color": "#07030F",
+  "categories": ["lifestyle", "personalization"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
